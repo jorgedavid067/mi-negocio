@@ -1,0 +1,19 @@
+MI NEGOCIO FÁCIL - App instalable (PWA)
+
+Archivos:
+  index.html     La app completa (pantallas, lógica y estilos)
+  manifest.json  Nombre, ícono y colores para instalarla
+  sw.js          Permite que funcione sin internet
+  icon-192.png / icon-512.png  Íconos
+
+PUBLICARLA GRATIS (necesita HTTPS para poder instalarse):
+  Opción 1 - Netlify Drop: entre a app.netlify.com/drop y arrastre esta carpeta.
+  Opción 2 - GitHub Pages: suba los archivos a un repositorio,
+             Settings > Pages > Branch: main > Save.
+
+INSTALARLA EN EL CELULAR:
+  Android: abrir el link en Chrome > menú ⋮ > "Instalar app".
+  iPhone:  abrir el link en Safari > Compartir > "Agregar a inicio".
+
+Los datos se guardan en cada celular (localStorage). Use
+"Copia" > "Copiar mis datos" para hacer respaldo.
