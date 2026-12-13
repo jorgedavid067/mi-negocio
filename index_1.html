@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi Negocio Fácil</title>
+<meta name="claude:search" content="App sencilla para llevar las cuentas de un negocio pequeño desde el celular: ventas, gastos, fiados, inventario y un resumen de ganancias. Botones grandes y letra clara pensados para adultos mayores y microempresarios. Funciona como app instalable (PWA) y sin internet.">
+<meta name="theme-color" content="#00a86b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Negocio">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#f2f7f4);--mut:light-dark(#4a4a4a,#a9bdb3);--em:#00a86b;--emd:light-dark(#007a4e,#2fd394);--pk:light-dark(#ffd6e0,#4a1f2a);--pki:light-dark(#7a1530,#ffd6e0);--card:light-dark(#f3f6f4,#0c2419);--line:light-dark(#d9e2dd,#1d3a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:56px;padding:12px 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--em);outline-offset:2px}
+input,select{width:100%;min-height:56px;font-size:20px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--em);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:12px}
+header h1{font-size:26px;flex:1}
+#back{background:rgba(255,255,255,.2);color:#fff;min-height:48px;padding:8px 14px;font-size:18px}
+#helpBtn{background:#fff;color:var(--emd);min-height:48px;padding:8px 14px;font-size:18px}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.help{background:var(--pk);color:var(--pki);border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:18px}
+.help[hidden]{display:none}
+</style>
+<header>
+  <button id="back" hidden aria-label="Volver al inicio">‹ Inicio</button>
+  <h1 id="title">Mi Negocio Fácil</h1>
+  <button id="helpBtn" aria-expanded="false">? Ayuda</button>
+</header>
+<main>
+  <div class="help" id="help" hidden></div>
+  <div id="view"></div>
+</main>
+
+<style>
+.hero{background:var(--em);color:#fff;border-radius:22px;padding:22px 20px;margin-bottom:18px}
+.hero small{font-size:17px;opacity:.9}
+.hero .big{font-size:44px;font-weight:800;line-height:1.05;margin:4px 0 12px}
+.hero .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hero .row div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;font-size:16px}
+.hero .row b{display:block;font-size:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile{min-height:120px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;font-size:22px;font-weight:800;border-radius:20px;padding:16px}
+.tile span{font-size:15px;font-weight:400;opacity:.85}
+.t1{background:var(--em);color:#fff}.t2{background:var(--pk);color:var(--pki)}
+.t3{background:var(--card);border:2px solid var(--line)}
+.tile svg{width:34px;height:34px}
+.primary{background:var(--em);color:#fff;width:100%;font-size:22px;min-height:64px;margin-top:18px}
+.ghost{background:var(--card);border:2px solid var(--line)}
+.danger{background:var(--pk);color:var(--pki)}
+.list{list-style:none;padding:0;margin:16px 0 0}
+.list li{display:flex;gap:10px;align-items:center;padding:14px 4px;border-bottom:2px solid var(--line)}
+.list .d{flex:1}.list .d small{display:block;color:var(--mut);font-size:15px}
+.list .m{font-weight:800;white-space:nowrap}
+.list button{min-height:44px;padding:6px 12px;font-size:16px}
+.neg{color:var(--pki)}.pos{color:var(--emd)}
+.preview{font-size:30px;font-weight:800;color:var(--emd);margin-top:6px;min-height:36px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.seg button{background:var(--card);border:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--em);color:#fff;border-color:var(--em)}
+.bars div{margin:10px 0}.bars i{display:block;height:28px;border-radius:8px;margin-top:4px}
+.empty{color:var(--mut);text-align:center;padding:24px 8px}
+a.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:14px;background:#25D366;color:#06311b;font-weight:800;font-size:20px;text-decoration:none;padding:10px 16px;text-align:center}
+a.wa svg{width:28px;height:28px;flex:none}
+.sent{background:var(--card);border:2px solid #25D366;border-radius:18px;padding:14px;margin-bottom:16px}
+.sent p{margin:0 0 10px;font-size:17px;white-space:pre-line}
+.sent a.sms{display:block;text-align:center;margin-top:10px;color:var(--emd);font-size:17px}
+.items{list-style:none;padding:0;margin:8px 0 0}.items li{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.items li span{flex:1}.items button{min-height:44px;padding:4px 12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px}
+#err{background:var(--pk);color:var(--pki);border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}#err:empty{display:none}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b0b0b;color:#fff;padding:14px 22px;border-radius:40px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;padding:16px}
+#sheet.on{display:flex}
+#sheet>div{background:var(--bg);border-radius:20px;padding:20px;max-width:520px;width:100%}
+#sheet p{font-size:20px;margin:0 0 16px}
+#sheet .grid button{width:100%}
+.scanbtn{width:100%;min-height:64px;font-size:21px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.scanbtn svg{width:28px;height:28px}
+#scan{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:10;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#scan.on{display:flex}
+#scan h2{font-size:24px;margin:4px 0 10px}
+#reader{flex:1;border-radius:16px;overflow:hidden;background:#111;display:flex;align-items:center;justify-content:center}
+#reader video{width:100%!important;height:100%!important;object-fit:cover}
+#scMsg{text-align:center;margin:12px 0;font-size:18px}
+#scan .grid label{margin:0;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--em);color:#fff;font-weight:600;cursor:pointer;text-align:center;padding:8px}
+#scan .grid button{background:#333;color:#fff}
+#foto{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<div id="scan" role="dialog" aria-modal="true" aria-labelledby="scT"><h2 id="scT">Escanear código</h2><div id="reader"></div><p id="scMsg">Cargando cámara…</p>
+<div class="grid"><label for="foto">Tomar foto del código</label><button id="scClose">Cancelar</button></div><input id="foto" type="file" accept="image/*" capture="environment"></div>
+<div id="toast" role="status"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div><p id="sheetMsg"></p><div class="grid"><button class="ghost" id="sheetNo">No</button><button class="danger" id="sheetYes">Sí, borrar</button></div></div></div>
+
+<script>
+{
+const KEY='mnf_v1';
+let D={ventas:[],gastos:[],fiados:[],productos:[],cfg:{negocio:''}};
+try{const s=localStorage.getItem(KEY);if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const $=s=>document.querySelector(s);
+const fmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dk=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=v=>parseInt(String(v).replace(/\D/g,''),10)||0;
+const hora=t=>new Date(t).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const sum=a=>a.reduce((s,x)=>s+x.monto,0);
+const deuda=f=>f.movs.reduce((s,m)=>s+(m.tipo==='debe'?m.monto:-m.monto),0);
+let fItems=[],lastMsg=null,editTel=false,fDesc='';
+const normTel=v=>{let t=String(v||'').replace(/\D/g,'');if(t.length===10&&t[0]==='3')t='57'+t;return t};
+const waLink=(t,m)=>'https://wa.me/'+t+'?text='+encodeURIComponent(m);
+const smsLink=(t,m)=>'sms:+'+t+'?&body='+encodeURIComponent(m);
+const hoyTxt=()=>new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long'});
+const firma=()=>D.cfg&&D.cfg.negocio?' de '+D.cfg.negocio:'';
+const saldoTxt=f=>{const d=deuda(f);return d>0?'Su saldo pendiente es de '+fmt(d)+'.':d<0?'Tiene un saldo a favor de '+fmt(-d)+'.':'¡Quedó a paz y salvo!'};
+const msgSaldo=f=>'Hola '+f.nombre+', le saluda su tienda'+firma()+'. '+saldoTxt(f)+' Gracias.';
+
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)};
+let onYes=null;
+const ask=(m,fn,yes)=>{$('#sheetMsg').textContent=m;onYes=fn;$('#sheetYes').textContent=yes||'Sí, borrar';$('#sheet').classList.add('on');$('#sheetNo').focus()};
+$('#sheetNo').onclick=()=>$('#sheet').classList.remove('on');
+$('#sheetYes').onclick=()=>{$('#sheet').classList.remove('on');onYes&&onYes()};
+
+const ic={
+venta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+gasto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>',
+fiados:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11h5M19.5 8.5v5"/></svg>',
+inv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7"/></svg>',
+res:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>',
+wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>',
+aj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'
+};
+
+const AYUDA={
+inicio:'Aquí ve cuánto ha vendido hoy. Toque un botón grande para anotar una venta, un gasto o un fiado. Todo se guarda solo en este celular.',
+venta:'Toque "Escanear producto" y apunte la cámara al código, o elija el producto de la lista: el precio se llena solo y la app descuenta la cantidad del inventario. Si vendió otra cosa, escriba cuánto le pagaron. Luego toque "Guardar venta".',
+gasto:'Anote lo que pagó: mercancía, arriendo, servicios, transporte. Así sabrá cuánto le queda de verdad.',
+fiados:'Aquí están las personas que le deben. Toque un nombre para anotar una nueva deuda o un abono. Si no está, agréguelo abajo.',
+fiado:'Elija los productos que se llevó (o escriba el valor) y toque "Me quedó debiendo". Cuando le abone, escriba el valor y toque "Me pagó". Si la persona tiene celular guardado, aparece un botón verde para enviarle por WhatsApp lo que llevó o lo que pagó, con su saldo. Usted solo toca Enviar.',
+inventario:'Agregue sus productos con su precio y cuántos tiene. Use + y − para ajustar. En rosado aparecen los que se están acabando. Toque "Escanear código" para leer el código de barras o QR del producto con la cámara.',
+resumen:'Compare lo que entró (ventas) con lo que salió (gastos). La ganancia es la diferencia. Elija hoy, semana o mes.',
+ajustes:'Guarde una copia de seguridad para no perder sus datos si cambia de celular. Para instalar la app: en Android toque el menú ⋮ y "Instalar app"; en iPhone toque Compartir y "Agregar a inicio".'
+};
+const TIT={inicio:'Mi Negocio Fácil',venta:'Nueva venta',gasto:'Nuevo gasto',fiados:'Fiados',fiado:'Fiado',inventario:'Inventario',resumen:'Resumen',ajustes:'Copia y ajustes'};
+
+let view='inicio',param=null,per='hoy';
+const go=(v,p)=>{if(v==='fiado'&&p!==param){fItems=[];lastMsg=null;editTel=false;fDesc=''}if(v!=='fiado'){lastMsg=null}view=v;param=p??null;render();window.scrollTo(0,0)};
+$('#back').onclick=()=>go(view==='fiado'?'fiados':'inicio');
+$('#helpBtn').onclick=()=>{const h=$('#help');h.hidden=!h.hidden;$('#helpBtn').setAttribute('aria-expanded',String(!h.hidden))};
+
+const V={};
+V.inicio=()=>{
+  const hoy=dk(),vh=D.ventas.filter(x=>x.dia===hoy),gh=D.gastos.filter(x=>x.dia===hoy);
+  const deben=D.fiados.reduce((s,f)=>s+Math.max(0,deuda(f)),0);
+  const pocos=D.productos.filter(p=>p.stock<=3).length;
+  const fecha=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+  return `<section class="hero"><small>Vendido hoy · ${esc(fecha)}</small>
+  <div class="big">${fmt(sum(vh))}</div>
+  <div class="row"><div>Gastos hoy<b>${fmt(sum(gh))}</b></div><div>Le deben<b>${fmt(deben)}</b></div></div></section>
+  <div class="grid">
+   <button class="tile t1" data-go="venta">${ic.venta}Venta<span>Anotar lo que vendí</span></button>
+   <button class="tile t2" data-go="gasto">${ic.gasto}Gasto<span>Anotar lo que pagué</span></button>
+   <button class="tile t3" data-go="fiados">${ic.fiados}Fiados<span>${D.fiados.length} persona(s)</span></button>
+   <button class="tile t3" data-go="inventario">${ic.inv}Inventario<span>${pocos?pocos+' por acabarse':D.productos.length+' producto(s)'}</span></button>
+   <button class="tile t3" data-go="resumen">${ic.res}Resumen<span>¿Cuánto gané?</span></button>
+   <button class="tile t3" data-go="ajustes">${ic.aj}Copia<span>Guardar mis datos</span></button>
+  </div>
+  ${!D.ventas.length&&!D.gastos.length&&!D.productos.length?`<p class="note" style="text-align:center">¿Primera vez? <button class="ghost" id="demo" style="min-height:44px;font-size:16px;margin-top:8px">Ver con datos de ejemplo</button></p>`:''}`;
+};
+
+const montoField=(id,lbl)=>`<label for="${id}">${lbl}</label><input id="${id}" inputmode="numeric" autocomplete="off" placeholder="Ej: 15.000"><div class="preview" id="${id}P"></div>`;
+
+V.venta=()=>`<button type="button" class="scanbtn" id="scanVenta">${ic.qr}Escanear producto</button><form id="f">
+  ${D.productos.length?`<label for="prod">¿Qué vendió? (opcional)</label><select id="prod"><option value="">— Otra cosa —</option>${D.productos.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)} · ${fmt(p.precio)} (quedan ${p.stock})</option>`).join('')}</select>
+  <label for="cant">Cantidad</label><input id="cant" type="number" inputmode="numeric" min="1" value="1">`:''}
+  ${montoField('monto','¿Cuánto le pagaron?')}
+  <label for="desc">Nota (opcional)</label><input id="desc" placeholder="Ej: 2 panes y una gaseosa">
+  <div id="err" role="alert"></div>
+  <button class="primary">Guardar venta</button></form>
+  ${lista(D.ventas,'venta')}`;
+
+V.gasto=()=>`<form id="f">
+  ${montoField('monto','¿Cuánto pagó?')}
+  <label for="desc">¿En qué?</label><select id="desc"><option>Mercancía</option><option>Arriendo</option><option>Servicios (luz, agua, internet)</option><option>Transporte</option><option>Empleados</option><option>Otro</option></select>
+  <button class="primary">Guardar gasto</button></form>
+  ${lista(D.gastos,'gasto')}`;
+
+const lista=(arr,tipo)=>{
+  const r=arr.slice(-8).reverse();
+  if(!r.length)return '';
+  return `<h2 style="font-size:22px;margin-top:28px">Últimos registros</h2><ul class="list">${r.map(x=>`<li><div class="d">${esc(x.desc||(tipo==='venta'?'Venta':'Gasto'))}<small>${hora(x.t)}</small></div><span class="m ${tipo==='venta'?'pos':'neg'}">${tipo==='venta'?'+':'−'}${fmt(x.monto)}</span><button class="danger" data-del="${tipo}" data-id="${esc(x.id)}" aria-label="Borrar">Borrar</button></li>`).join('')}</ul>`;
+};
+
+V.fiados=()=>{
+  const fs=D.fiados.slice().sort((a,b)=>deuda(b)-deuda(a));
+  return `${fs.length?`<ul class="list">${fs.map(f=>{const d=deuda(f);return `<li><button class="ghost" data-fiado="${esc(f.id)}" style="flex:1;text-align:left;display:flex;justify-content:space-between;gap:8px"><span>${esc(f.nombre)}</span><span class="${d>0?'neg':'pos'}">${d>0?fmt(d):'Al día'}</span></button></li>`}).join('')}</ul>`:'<p class="empty">Todavía no hay nadie en la lista de fiados.</p>'}
+  <form id="f"><label for="nom">Agregar persona</label><input id="nom" placeholder="Nombre, ej: Doña Marta" autocomplete="off">
+  <label for="ntel">Celular (para enviarle mensajes)</label><input id="ntel" type="tel" inputmode="tel" placeholder="Ej: 300 123 4567" autocomplete="off">
+  <button class="primary">Agregar</button></form>`;
+};
+
+V.fiado=()=>{
+  const f=D.fiados.find(x=>x.id===param);if(!f){go('fiados');return ''}
+  const d=deuda(f),tot=fItems.reduce((t,i)=>t+i.c*i.pu,0);
+  return `<section class="hero"><small>${esc(f.nombre)} le debe</small><div class="big">${fmt(Math.max(0,d))}</div>${d<0?`<small>Tiene saldo a favor de ${fmt(-d)}</small>`:''}</section>
+  ${lastMsg&&f.tel?`<div class="sent"><p>${esc(lastMsg)}</p><a class="wa" href="${waLink(f.tel,lastMsg)}" target="_blank" rel="noopener">${ic.wa}Enviar por WhatsApp</a><a class="sms" href="${smsLink(f.tel,lastMsg)}">o enviar como mensaje de texto</a></div>`:''}
+  ${f.tel&&!editTel?`<p class="note" style="margin:0 0 6px">Celular: ${esc(f.tel.replace(/^57/,''))} · <button class="ghost" id="editTel" style="min-height:40px;padding:4px 12px;font-size:15px">Cambiar</button></p>`:
+   `<label for="tel">Celular de ${esc(f.nombre)}</label><div class="row2"><input id="tel" type="tel" inputmode="tel" value="${esc((f.tel||'').replace(/^57/,''))}" placeholder="Ej: 300 123 4567"><button class="ghost" id="saveTel" type="button">Guardar</button></div>`}
+  <form id="f">
+  ${D.productos.length?`<label for="fprod">¿Qué se llevó?</label><select id="fprod"><option value="">— Elegir producto —</option>${D.productos.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)} · ${fmt(p.precio)} (quedan ${p.stock})</option>`).join('')}</select>
+  <div class="row2" style="margin-top:8px"><input id="fcant" type="number" inputmode="numeric" min="1" value="1" aria-label="Cantidad"><button type="button" class="ghost" id="fAdd">+ Agregar</button></div>
+  <button type="button" class="scanbtn" id="scanFiado">${ic.qr}Escanear producto</button>
+  ${fItems.length?`<ul class="items">${fItems.map((i,k)=>`<li><span>${i.c} × ${esc(i.n)}</span><b>${fmt(i.c*i.pu)}</b><button type="button" class="danger" data-rmi="${k}" aria-label="Quitar">✕</button></li>`).join('')}</ul>`:''}`:''}
+  ${montoField('monto',fItems.length?'Valor total':'Valor')}<label for="desc">Nota (opcional)</label><input id="desc" placeholder="Ej: arroz y aceite" value="${esc(fDesc)}">
+  <div id="err" role="alert"></div>
+  <div class="grid" style="margin-top:16px"><button type="button" class="danger" data-mov="debe">Me quedó debiendo</button><button type="button" style="background:var(--em);color:#fff" data-mov="abono">Me pagó</button></div></form>
+  ${f.tel&&!lastMsg&&d>0?`<a class="wa" style="margin-top:16px" href="${waLink(f.tel,msgSaldo(f))}" target="_blank" rel="noopener">${ic.wa}Recordarle su saldo</a>`:''}
+  ${f.movs.length?`<h2 style="font-size:22px;margin-top:28px">Movimientos</h2><ul class="list">${f.movs.slice().reverse().map(m=>`<li><div class="d">${m.tipo==='debe'?'Fió':'Abonó'}${m.items&&m.items.length?': '+m.items.map(i=>i.c+' × '+esc(i.n)).join(', '):''}${m.desc?' · '+esc(m.desc):''}<small>${hora(m.t)}</small></div><span class="m ${m.tipo==='debe'?'neg':'pos'}">${m.tipo==='debe'?'+':'−'}${fmt(m.monto)}</span></li>`).join('')}</ul>`:''}
+  <button class="ghost" id="delF" style="width:100%;margin-top:24px">Quitar a ${esc(f.nombre)} de la lista</button>`;
+};
+
+V.inventario=()=>`${D.productos.length?`<ul class="list">${D.productos.map(p=>`<li style="${p.stock<=3?'background:var(--pk);color:var(--pki);border-radius:12px;padding-inline:10px':''}"><div class="d">${esc(p.nombre)}<small style="${p.stock<=3?'color:inherit':''}">${fmt(p.precio)} · quedan <b>${p.stock}</b>${p.codigo?' · cód. '+esc(p.codigo):''}</small></div>
+  <button class="ghost" data-st="-1" data-id="${esc(p.id)}" aria-label="Quitar uno">−</button><button class="ghost" data-st="1" data-id="${esc(p.id)}" aria-label="Agregar uno">+</button><button class="danger" data-del="prod" data-id="${esc(p.id)}" aria-label="Borrar producto">✕</button></li>`).join('')}</ul>`:'<p class="empty">Aún no tiene productos. Agregue el primero abajo.</p>'}
+  <form id="f"><h2 style="font-size:22px;margin-top:24px">Agregar producto</h2>
+  <button type="button" class="scanbtn" id="scanInv">${ic.qr}Escanear código del producto</button>
+  <label for="pc">Código (se llena al escanear)</label><input id="pc" inputmode="numeric" autocomplete="off" placeholder="Opcional">
+  <label for="pn">Nombre</label><input id="pn" placeholder="Ej: Pan tajado" autocomplete="off">
+  ${montoField('monto','Precio de venta')}
+  <label for="ps">¿Cuántos tiene?</label><input id="ps" type="number" inputmode="numeric" min="0" value="10">
+  <button class="primary">Agregar producto</button></form>`;
+
+V.resumen=()=>{
+  const now=new Date(),hoy=dk();
+  const desde=per==='hoy'?hoy:per==='semana'?dk(new Date(now.getFullYear(),now.getMonth(),now.getDate()-6)):dk(new Date(now.getFullYear(),now.getMonth(),1));
+  const v=sum(D.ventas.filter(x=>x.dia>=desde)),g=sum(D.gastos.filter(x=>x.dia>=desde)),gan=v-g,mx=Math.max(v,g,1);
+  const cat={};D.gastos.filter(x=>x.dia>=desde).forEach(x=>cat[x.desc]=(cat[x.desc]||0)+x.monto);
+  return `<div class="seg">${[['hoy','Hoy'],['semana','7 días'],['mes','Este mes']].map(([k,l])=>`<button data-per="${k}" aria-pressed="${per===k}">${l}</button>`).join('')}</div>
+  <section class="hero" style="${gan<0?'background:var(--pk);color:var(--pki)':''}"><small>${gan>=0?'Ganancia':'Pérdida'}</small><div class="big">${fmt(Math.abs(gan))}</div></section>
+  <div class="bars"><div>Entró (ventas): <b>${fmt(v)}</b><i style="width:${v/mx*100}%;background:var(--em)"></i></div>
+  <div>Salió (gastos): <b>${fmt(g)}</b><i style="width:${g/mx*100}%;background:#e8869f"></i></div></div>
+  ${Object.keys(cat).length?`<h2 style="font-size:22px;margin-top:24px">¿En qué se fue la plata?</h2><ul class="list">${Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<li><div class="d">${esc(k)}</div><span class="m neg">${fmt(m)}</span></li>`).join('')}</ul>`:''}`;
+};
+
+V.ajustes=()=>`<h2 style="font-size:24px">Nombre de su negocio</h2>
+  <p>Aparece en los mensajes que envía a sus clientes.</p>
+  <div class="row2"><input id="neg" value="${esc(D.cfg&&D.cfg.negocio||'')}" placeholder="Ej: Tienda Doña Rosa"><button class="ghost" id="saveNeg">Guardar</button></div>
+  <h2 style="font-size:24px;margin-top:32px">Copia de seguridad</h2>
+  <p>Copie este texto y guárdelo en WhatsApp (por ejemplo, enviándoselo a usted mismo). Si cambia de celular, péguelo abajo para recuperar todo.</p>
+  <button class="primary" id="cp">Copiar mis datos</button>
+  <label for="imp">Recuperar datos</label><input id="imp" placeholder="Pegue aquí la copia">
+  <button class="ghost" id="rest" style="width:100%;margin-top:10px">Recuperar</button>
+  <h2 style="font-size:24px;margin-top:32px">Instalar en el celular</h2>
+  <p><b>Android:</b> abra la app en Chrome, toque ⋮ y luego "Instalar app" o "Agregar a pantalla principal".<br><b>iPhone:</b> ábrala en Safari, toque Compartir y luego "Agregar a inicio".</p>
+  <button class="danger" id="wipe" style="width:100%;margin-top:24px">Borrar todos los datos</button>`;
+
+const render=()=>{
+  $('#title').textContent=view==='fiado'?(D.fiados.find(f=>f.id===param)?.nombre||'Fiado'):TIT[view];
+  $('#back').hidden=view==='inicio';
+  $('#help').textContent=AYUDA[view];
+  $('#view').innerHTML=V[view]();
+  const m=$('#monto');
+  if(m){m.oninput=()=>{const n=num(m.value);$('#montoP').textContent=n?fmt(n):''};}
+  const pr=$('#prod'),ct=$('#cant');
+  const fill=()=>{const p=D.productos.find(x=>x.id===pr.value);if(p){m.value=p.precio*(num(ct.value)||1);m.oninput()}stockMsg()};
+  if(pr){pr.onchange=fill;ct.oninput=fill}
+  const f=$('#f');if(f)f.onsubmit=e=>{e.preventDefault();submit()};
+  if(view==='inventario'&&pendCode){$('#pc').value=pendCode;pendCode=null;$('#pn').focus()}
+};
+
+const faltaStock=()=>{
+  const p=D.productos.find(x=>x.id===$('#prod')?.value);if(!p)return '';
+  const c=num($('#cant')?.value)||1;
+  if(p.stock<=0)return p.nombre+' está agotado. Agregue unidades en Inventario antes de venderlo.';
+  if(c>p.stock)return 'Solo le queda'+(p.stock===1?' 1 unidad':'n '+p.stock+' unidades')+' de '+p.nombre+'. No puede vender '+c+'.';
+  return '';
+};
+const stockMsg=()=>{const e=$('#err');if(e)e.textContent=faltaStock()};
+const submit=()=>{
+  const n=num($('#monto')?.value||0),desc=($('#desc')?.value||'').trim();
+  if(view==='venta'){
+    if(!n)return toast('Escriba el valor');
+    const pid=$('#prod')?.value,c=num($('#cant')?.value)||1,p=D.productos.find(x=>x.id===pid);
+    const falta=faltaStock();if(falta){stockMsg();return toast('No hay suficientes unidades')}
+    if(p)p.stock-=c;
+    D.ventas.push({id:uid(),t:Date.now(),dia:dk(),monto:n,desc:desc||(p?c+' × '+p.nombre:'')});
+    save();toast('¡Venta guardada!');go('inicio');
+  }else if(view==='gasto'){
+    if(!n)return toast('Escriba el valor');
+    D.gastos.push({id:uid(),t:Date.now(),dia:dk(),monto:n,desc});save();toast('Gasto guardado');go('inicio');
+  }else if(view==='fiados'){
+    const nom=$('#nom').value.trim();if(!nom)return toast('Escriba un nombre');
+    D.fiados.push({id:uid(),nombre:nom,tel:normTel($('#ntel').value),movs:[]});save();toast('Persona agregada');render();
+  }else if(view==='inventario'){
+    const nom=$('#pn').value.trim();if(!nom)return toast('Escriba el nombre');
+    const cod=$('#pc').value.trim();
+    if(cod&&D.productos.some(p=>p.codigo===cod))return toast('Ese código ya está registrado');
+    D.productos.push({id:uid(),nombre:nom,precio:n,stock:num($('#ps').value),codigo:cod});save();toast('Producto agregado');render();
+  }
+};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.go)go(d.go);
+  else if(d.fiado)go('fiado',d.fiado);
+  else if(d.per){per=d.per;render()}
+  else if(d.mov){
+    const f=D.fiados.find(x=>x.id===param),err=$('#err'),desc=$('#desc').value.trim();
+    const sumI=fItems.reduce((t,i)=>t+i.c*i.pu,0);
+    let n=num($('#monto').value);
+    if(d.mov==='debe'){
+      if(!n)n=sumI;
+      if(!n){err.textContent='Elija un producto o escriba el valor.';return}
+      for(const i of fItems){const p=D.productos.find(x=>x.id===i.id);if(!p||i.c>p.stock){err.textContent='No hay suficientes unidades de '+i.n+'.';return}}
+      fItems.forEach(i=>{const p=D.productos.find(x=>x.id===i.id);p.stock-=i.c});
+      f.movs.push({tipo:'debe',monto:n,desc,items:fItems.map(i=>({n:i.n,c:i.c,pu:i.pu})),t:Date.now()});
+      const lineas=fItems.length?fItems.map(i=>'• '+i.c+' × '+i.n+': '+fmt(i.c*i.pu)).join('\n'):'• '+(desc||'Compra')+': '+fmt(n);
+      lastMsg='Hola '+f.nombre+', le saluda su tienda'+firma()+'. Hoy '+hoyTxt()+' llevó fiado:\n'+lineas+(fItems.length&&desc?'\nNota: '+desc:'')+'\nTotal de hoy: '+fmt(n)+'\n'+saldoTxt(f)+' Gracias.';
+    }else{
+      if(!n){err.textContent='Escriba cuánto le pagó.';return}
+      f.movs.push({tipo:'abono',monto:n,desc,t:Date.now()});
+      lastMsg='Hola '+f.nombre+', le saluda su tienda'+firma()+'. Recibimos su pago de '+fmt(n)+' hoy '+hoyTxt()+'. '+saldoTxt(f)+' ¡Muchas gracias!';
+    }
+    fItems=[];fDesc='';save();
+    if(f.tel)toast(d.mov==='debe'?'Fiado anotado':'Pago anotado');
+    else{lastMsg=null;toast('Guardado. Agregue su celular para enviarle mensajes')}
+    render();window.scrollTo(0,0)}
+  else if(b.id==='fAdd'||d.rmi!==undefined){
+    fDesc=$('#desc').value;
+    if(d.rmi!==undefined)fItems.splice(+d.rmi,1);
+    else{
+      const p=D.productos.find(x=>x.id===$('#fprod').value),c=num($('#fcant').value)||1;
+      if(!p){$('#err').textContent='Elija un producto de la lista.';return}
+      const ya=fItems.find(i=>i.id===p.id),tot=(ya?ya.c:0)+c;
+      if(tot>p.stock){$('#err').textContent=p.stock?'Solo quedan '+p.stock+' de '+p.nombre+'.':p.nombre+' está agotado.';return}
+      if(ya)ya.c=tot;else fItems.push({id:p.id,n:p.nombre,c,pu:p.precio});
+    }
+    lastMsg=null;render();
+    const m=$('#monto'),t=fItems.reduce((s,i)=>s+i.c*i.pu,0);if(m&&t){m.value=t;m.oninput()}}
+  else if(b.id==='scanFiado')scan(code=>{
+    const p=D.productos.find(x=>x.codigo===code);
+    if(!p)return toast('Ese código no está en su inventario');
+    $('#fprod').value=p.id;$('#fcant').value=1;$('#fAdd').click()});
+  else if(b.id==='saveTel'){const f=D.fiados.find(x=>x.id===param),t=normTel($('#tel').value);if(t.length<10)return toast('Revise el número');f.tel=t;editTel=false;save();toast('Celular guardado');render()}
+  else if(b.id==='editTel'){editTel=true;render()}
+  else if(b.id==='saveNeg'){D.cfg=D.cfg||{};D.cfg.negocio=$('#neg').value.trim();save();toast('Nombre guardado')}
+  else if(d.st){const p=D.productos.find(x=>x.id===d.id);p.stock=Math.max(0,p.stock+ +d.st);save();render()}
+  else if(d.del){const k={venta:'ventas',gasto:'gastos',prod:'productos'}[d.del];ask('¿Seguro que quiere borrar este registro?',()=>{D[k]=D[k].filter(x=>x.id!==d.id);save();render();toast('Borrado')})}
+  else if(b.id==='delF')ask('¿Quitar a esta persona y todos sus movimientos?',()=>{D.fiados=D.fiados.filter(x=>x.id!==param);save();go('fiados')});
+  else if(b.id==='scanVenta')scan(code=>{
+    const p=D.productos.find(x=>x.codigo===code);
+    if(p){const s=$('#prod');s.value=p.id;s.dispatchEvent(new Event('change'));toast(p.nombre+' · '+fmt(p.precio))}
+    else ask('Este código no está en su inventario. ¿Quiere registrar el producto?',()=>{pendCode=code;go('inventario')},'Sí, registrar');
+  });
+  else if(b.id==='scanInv')scan(code=>{
+    const p=D.productos.find(x=>x.codigo===code);
+    if(p)ask(p.nombre+' ya está registrado (quedan '+p.stock+'). ¿Llegó una unidad más?',()=>{p.stock++;save();render();toast('Ahora quedan '+p.stock)},'Sí, sumar 1');
+    else{$('#pc').value=code;$('#pn').focus();toast('Código leído. Escriba el nombre')}
+  });
+  else if(b.id==='scClose')closeScan();
+  else if(b.id==='cp'){navigator.clipboard?.writeText(JSON.stringify(D)).then(()=>toast('¡Copiado!'),()=>toast('No se pudo copiar'))}
+  else if(b.id==='rest'){try{const o=JSON.parse($('#imp').value);if(!o.ventas)throw 0;D=Object.assign({ventas:[],gastos:[],fiados:[],productos:[],cfg:{negocio:''}},o);save();toast('Datos recuperados');go('inicio')}catch(_){toast('La copia no es válida')}}
+  else if(b.id==='wipe')ask('¿Borrar TODOS los datos? No se puede deshacer.',()=>{D={ventas:[],gastos:[],fiados:[],productos:[],cfg:{negocio:''}};save();go('inicio')});
+  else if(b.id==='demo'){
+    const t=Date.now(),h=dk(),y=dk(new Date(t-864e5));
+    D.productos=[{id:uid(),nombre:'Pan tajado',precio:6500,stock:12,codigo:'7702001000011'},{id:uid(),nombre:'Leche 1 L',precio:4800,stock:2},{id:uid(),nombre:'Huevos x 30',precio:18000,stock:5}];
+    D.ventas=[{id:uid(),t:t-864e5,dia:y,monto:52000,desc:'Ventas de la mañana'},{id:uid(),t:t-36e5,dia:h,monto:13000,desc:'2 × Pan tajado'},{id:uid(),t,dia:h,monto:22800,desc:'Huevos y leche'}];
+    D.gastos=[{id:uid(),t:t-864e5,dia:y,monto:40000,desc:'Mercancía'},{id:uid(),t,dia:h,monto:8000,desc:'Transporte'}];
+    D.fiados=[{id:uid(),nombre:'Doña Marta',tel:'573001234567',movs:[{tipo:'debe',monto:25000,desc:'Mercado',t:t-864e5},{tipo:'abono',monto:10000,desc:'',t}]}];
+    save();toast('Datos de ejemplo cargados');render();
+  }
+});
+
+let pendCode=null,qr=null,onCode=null;
+const LIB='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+const getQ=()=>window.Html5Qrcode||window.__Html5QrcodeLibrary__?.Html5Qrcode;
+const loadLib=()=>new Promise((ok,no)=>{if(getQ())return ok();const s=document.createElement('script');s.src=LIB;s.onload=()=>getQ()?ok():no();s.onerror=no;document.head.appendChild(s)});
+const stopCam=async()=>{if(qr){try{if(qr.isScanning)await qr.stop();qr.clear()}catch(e){}qr=null}};
+const closeScan=async()=>{await stopCam();$('#scan').classList.remove('on')};
+const gotCode=async t=>{const cb=onCode;await closeScan();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}cb&&cb(String(t).trim())};
+const scan=async cb=>{
+  onCode=cb;$('#scan').classList.add('on');$('#scMsg').textContent='Cargando cámara…';
+  try{
+    await loadLib();const Q=getQ();
+    qr=new Q('reader',{verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
+    await qr.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*.8);return{width:s,height:Math.floor(s*.6)}}},t=>gotCode(t),()=>{});
+    $('#scMsg').textContent='Apunte la cámara al código QR o de barras';
+  }catch(e){
+    await stopCam();
+    $('#scMsg').textContent=getQ()?'No se pudo abrir la cámara. Toque "Tomar foto del código".':'Necesita internet la primera vez que escanea.';
+  }
+};
+$('#foto').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  $('#scMsg').textContent='Leyendo la foto…';
+  try{await loadLib();await stopCam();const q=new (getQ())('reader',{verbose:false});const t=await q.scanFile(file,false);try{q.clear()}catch(_){}gotCode(t)}
+  catch(_){$('#scMsg').textContent='No se encontró un código. Intente con otra foto más cerca y con buena luz.'}
+};
+
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
