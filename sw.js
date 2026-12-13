@@ -1,9 +1,9 @@
 // Mi Negocio Fácil - funciona sin internet
-const CACHE = 'mnf-v2';
+const CACHE = 'mnf-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 

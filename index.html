@@ -76,6 +76,7 @@ main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
 .seg button[aria-pressed=true]{background:var(--em);color:#fff;border-color:var(--em)}
 .bars div{margin:10px 0}.bars i{display:block;height:28px;border-radius:8px;margin-top:4px}
 .empty{color:var(--mut);text-align:center;padding:24px 8px}
+#err{background:var(--pk);color:var(--pki);border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}#err:empty{display:none}
 .note{font-size:14px;color:var(--mut);margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b0b0b;color:#fff;padding:14px 22px;border-radius:40px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
@@ -178,6 +179,7 @@ V.venta=()=>`<button type="button" class="scanbtn" id="scanVenta">${ic.qr}Escane
   <label for="cant">Cantidad</label><input id="cant" type="number" inputmode="numeric" min="1" value="1">`:''}
   ${montoField('monto','¿Cuánto le pagaron?')}
   <label for="desc">Nota (opcional)</label><input id="desc" placeholder="Ej: 2 panes y una gaseosa">
+  <div id="err" role="alert"></div>
   <button class="primary">Guardar venta</button></form>
   ${lista(D.ventas,'venta')}`;
 
@@ -248,18 +250,27 @@ const render=()=>{
   const m=$('#monto');
   if(m){m.oninput=()=>{const n=num(m.value);$('#montoP').textContent=n?fmt(n):''};}
   const pr=$('#prod'),ct=$('#cant');
-  const fill=()=>{const p=D.productos.find(x=>x.id===pr.value);if(p){m.value=p.precio*(num(ct.value)||1);m.oninput()}};
+  const fill=()=>{const p=D.productos.find(x=>x.id===pr.value);if(p){m.value=p.precio*(num(ct.value)||1);m.oninput()}stockMsg()};
   if(pr){pr.onchange=fill;ct.oninput=fill}
   const f=$('#f');if(f)f.onsubmit=e=>{e.preventDefault();submit()};
   if(view==='inventario'&&pendCode){$('#pc').value=pendCode;pendCode=null;$('#pn').focus()}
 };
 
+const faltaStock=()=>{
+  const p=D.productos.find(x=>x.id===$('#prod')?.value);if(!p)return '';
+  const c=num($('#cant')?.value)||1;
+  if(p.stock<=0)return p.nombre+' está agotado. Agregue unidades en Inventario antes de venderlo.';
+  if(c>p.stock)return 'Solo le queda'+(p.stock===1?' 1 unidad':'n '+p.stock+' unidades')+' de '+p.nombre+'. No puede vender '+c+'.';
+  return '';
+};
+const stockMsg=()=>{const e=$('#err');if(e)e.textContent=faltaStock()};
 const submit=()=>{
   const n=num($('#monto')?.value||0),desc=($('#desc')?.value||'').trim();
   if(view==='venta'){
     if(!n)return toast('Escriba el valor');
     const pid=$('#prod')?.value,c=num($('#cant')?.value)||1,p=D.productos.find(x=>x.id===pid);
-    if(p)p.stock=Math.max(0,p.stock-c);
+    const falta=faltaStock();if(falta){stockMsg();return toast('No hay suficientes unidades')}
+    if(p)p.stock-=c;
     D.ventas.push({id:uid(),t:Date.now(),dia:dk(),monto:n,desc:desc||(p?c+' × '+p.nombre:'')});
     save();toast('¡Venta guardada!');go('inicio');
   }else if(view==='gasto'){
